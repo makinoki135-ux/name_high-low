@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>みょうじ ハイ＆ロー｜2025</title>
+<style>
+:root{--ink:#172033;--muted:#667085;--line:#e5e7eb;--paper:#fff;--high:#e5484d;--low:#3478f6;--ok:#16803c;--ng:#c92a2a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:var(--ink);background:#f5f7fb}
+.wrap{width:min(880px,100%);margin:auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+h1{margin:0;font-size:clamp(25px,5vw,40px)}
+ruby{ruby-position:over}rt{font-size:.34em;font-weight:800;color:#667085;letter-spacing:.05em} .name ruby{display:inline-block}
+.sub{margin:3px 0 0;color:var(--muted);font-size:14px}
+.score{display:flex;gap:8px}.score span{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:800;white-space:nowrap}
+.game{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(14px,3vw,24px);box-shadow:0 16px 40px #17203312}
+.question{text-align:center;font-weight:800;margin:0 0 15px;font-size:clamp(17px,3vw,22px)}
+.cards{display:grid;grid-template-columns:1fr 48px 1fr;gap:10px;align-items:stretch}
+.card{border:1px solid var(--line);border-radius:18px;min-height:245px;padding:20px 12px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:#fcfcfd}
+.label{font-size:12px;color:var(--muted);font-weight:800}.name{font-size:clamp(40px,8vw,68px);font-weight:900;line-height:1.1;margin:17px 0 12px;word-break:keep-all}.count{font-size:clamp(21px,4vw,31px);font-weight:900}.rank{margin-top:5px;color:var(--muted);font-weight:700}.unknown{font-size:clamp(38px,7vw,58px);font-weight:900;color:#a0a7b4}.vs{display:flex;align-items:center;justify-content:center;color:#98a2b3;font-weight:900}
+.feedback{min-height:42px;text-align:center;padding:12px 4px 2px;font-weight:900;font-size:clamp(17px,3vw,21px)}.ok{color:var(--ok)}.ng{color:var(--ng)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+button{border:0;border-radius:15px;padding:15px 10px;font-size:clamp(17px,3vw,21px);font-weight:900;cursor:pointer}.low{background:#eaf2ff;color:#185cc4}.high{background:#ffeceb;color:#b3262b}.retry{display:none;width:100%;background:var(--ink);color:#fff;margin-top:8px}.reset{border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13px;padding:8px 10px;border-radius:10px}
+.footer{font-size:11px;color:var(--muted);text-align:center;line-height:1.6;margin-top:14px}.tag{display:inline-block;background:#f2f4f7;border-radius:999px;padding:3px 8px;margin-bottom:5px}
+@media(max-width:640px){header{align-items:flex-start}.score{flex-direction:column;gap:5px}.score span{padding:7px 9px}.cards{grid-template-columns:1fr}.vs{height:18px}.card{min-height:190px}.name{margin:12px 0 9px}.wrap{padding:10px}.game{border-radius:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><h1>みょうじ ハイ＆ロー</h1><p class="sub">どちらの名字が多いかな？</p></div>
+ <div class="score"><span>れんぞく <b id="score">0</b>もん</span><span>さいこう <b id="best">0</b>もん</span></div>
+</header>
+<main class="game">
+ <p class="question">右の名字は、左より「よくある」？ 「めずらしい」？</p>
+ <section class="cards">
+  <article class="card"><div class="label">いまの名字</div><div class="name" id="leftName"></div><div class="count" id="leftCount"></div><div class="rank" id="leftRank"></div></article>
+  <div class="vs">VS</div>
+  <article class="card"><div class="label">つぎの名字</div><div class="name" id="rightName"></div><div class="unknown" id="rightCount">？？？</div><div class="rank" id="rightRank">何位か考えてみよう</div></article>
+ </section>
+ <div class="feedback" id="feedback"></div>
+ <div class="actions" id="actions"><button class="low" data-guess="low">▼ もっとめずらしい</button><button class="high" data-guess="high">▲ もっとよくある</button></div>
+ <button class="retry" id="retry">もういちど あそぶ</button>
+ <div class="footer"><span class="tag">よくある名字100こ＋めずらしい名字50こ</span><br>2025年の名字ランキングをもとにしています。数字が小さいほど、たくさんの人がいる名字です。<br>※ふりがなは、よみ方の一例です。名字には、ほかのよみ方があることもあります。<br>参考：名字由来net／MNKニュース</div>
+</main>
+</div>
+<script>
+const common=[
+['佐藤',1813000,1],['鈴木',1757000,2],['高橋',1372000,3],['田中',1302000,4],['伊藤',1045000,5],['渡辺',1035000,6],['山本',1021000,7],['中村',1018000,8],['小林',1003000,9],['加藤',867000,10],['吉田',807000,11],['山田',793000,12],['佐々木',650000,13],['山口',629000,14],['松本',612000,15],['井上',601000,16],['木村',568000,17],['林',535000,18],['斎藤',530000,19],['清水',520000,20],['山崎',489000,21],['森',463000,22],['池田',445000,23],['橋本',437000,24],['阿部',432000,25],['石川',421000,26],['山下',414000,27],['中島',398000,28],['石井',397000,29],['小川',394000,30],['前田',386000,31],['岡田',383000,32],['長谷川',378000,33],['藤田',376000,34],['後藤',371000,35],['近藤',367000,36],['村上',357000,37],['遠藤',345000,38],['青木',329000,39],['坂本',326000,40],['斉藤',321000,41],['福田',307000,42],['太田',305000,43],['西村',302000,44],['藤井',301000,45],['金子',296000,46],['岡本',295000,47],['藤原',291000,48],['三浦',288000,49],['中野',286000,50],['原田',284000,51],['松田',281000,52],['竹内',279000,53],['小野',277000,54],['田村',276000,55],['中川',274000,56],['和田',272000,57],['石田',270000,58],['上田',268000,59],['森田',267000,60],['原',266000,61],['柴田',264000,62],['酒井',262000,63],['工藤',260000,64],['横山',258000,65],['宮崎',256000,66],['宮本',254000,67],['内田',252000,68],['高木',250000,69],['安藤',248000,70],['谷口',246000,71],['大野',244000,72],['丸山',242000,73],['今井',240000,74],['河野',238000,75],['藤本',236000,76],['村田',234000,77],['武田',232000,78],['上野',230000,79],['杉山',228000,80],['増田',226000,81],['小島',224000,82],['小山',222000,83],['大塚',220000,84],['平野',218000,85],['菅原',216000,86],['久保',214000,87],['松井',212000,88],['千葉',210000,89],['岩崎',208000,90],['桜井',206000,91],['木下',204000,92],['野口',202000,93],['松尾',200000,94],['野村',198000,95],['新井',196000,96],['佐野',194000,97],['渡部',192000,98],['菊地',190000,99],['杉本',188000,100]
+];
+const rare=[
+['崎門',10,70001],['浜田尾',10,70002],['馬舟',10,70003],['知舛',10,70004],['菊林',10,70005],['松部',10,70006],['鴨内',10,70007],['守畠',10,70008],['笠外',10,82905],['拝中',10,86614],['小齋平',10,94121],['福口山',10,73822],['村取',10,87658],['川戸洞',10,77578],['井豆',10,85653],['宮草',10,86877],['才岡',10,78496],['瀬津丸',10,93483],['住浪',10,84928],['木戸谷',10,84898],['館藤',10,71177],['鍛冶原',10,79624],['弓出',10,72895],['萬來',10,85449],['小黒澤',10,89651],['菊下',10,88956],['明枝',10,81807],['松脊',10,87622],['泰園',10,87033],['保木元',10,81944],['飾麻',10,80132],['濁澤',10,73904],['櫻坂',10,95380],['戀田',10,89026],['唐畑',10,90034],['瀬利田',10,84480],['犬川',10,71726],['有市',10,78892],['屋渡',10,95104],['喬久',10,90162],['梶仲',10,90447],['南丘',10,84751],['前外門',10,87206],['中菅',10,90222],['渕内',10,81104],['産一',10,80893],['伊斎田',10,84183],['井田川',10,75669],['藺生',10,95362],['居和城',10,96639]
+];
+const readings={
+'佐藤':'さとう','鈴木':'すずき','高橋':'たかはし','田中':'たなか','伊藤':'いとう','渡辺':'わたなべ','山本':'やまもと','中村':'なかむら','小林':'こばやし','加藤':'かとう','吉田':'よしだ','山田':'やまだ','佐々木':'ささき','山口':'やまぐち','松本':'まつもと','井上':'いのうえ','木村':'きむら','林':'はやし','斎藤':'さいとう','清水':'しみず','山崎':'やまざき','森':'もり','池田':'いけだ','橋本':'はしもと','阿部':'あべ','石川':'いしかわ','山下':'やました','中島':'なかじま','石井':'いしい','小川':'おがわ','前田':'まえだ','岡田':'おかだ','長谷川':'はせがわ','藤田':'ふじた','後藤':'ごとう','近藤':'こんどう','村上':'むらかみ','遠藤':'えんどう','青木':'あおき','坂本':'さかもと','斉藤':'さいとう','福田':'ふくだ','太田':'おおた','西村':'にしむら','藤井':'ふじい','金子':'かねこ','岡本':'おかもと','藤原':'ふじわら','三浦':'みうら','中野':'なかの','原田':'はらだ','松田':'まつだ','竹内':'たけうち','小野':'おの','田村':'たむら','中川':'なかがわ','和田':'わだ','石田':'いしだ','上田':'うえだ','森田':'もりた','原':'はら','柴田':'しばた','酒井':'さかい','工藤':'くどう','横山':'よこやま','宮崎':'みやざき','宮本':'みやもと','内田':'うちだ','高木':'たかぎ','安藤':'あんどう','谷口':'たにぐち','大野':'おおの','丸山':'まるやま','今井':'いまい','河野':'こうの','藤本':'ふじもと','村田':'むらた','武田':'たけだ','上野':'うえの','杉山':'すぎやま','増田':'ますだ','小島':'こじま','小山':'こやま','大塚':'おおつか','平野':'ひらの','菅原':'すがわら','久保':'くぼ','松井':'まつい','千葉':'ちば','岩崎':'いわさき','桜井':'さくらい','木下':'きのした','野口':'のぐち','松尾':'まつお','野村':'のむら','新井':'あらい','佐野':'さの','渡部':'わたなべ','菊地':'きくち','杉本':'すぎもと',
+'崎門':'さきかど','浜田尾':'はまだお','馬舟':'まふね','知舛':'ちます','菊林':'きくばやし','松部':'まつべ','鴨内':'かもうち','守畠':'もりはた','笠外':'かさほか','拝中':'はいなか','小齋平':'こさいひら','福口山':'ふくぐちやま','村取':'むらとり','川戸洞':'かわとぼら','井豆':'いず','宮草':'みやくさ','才岡':'さいおか','瀬津丸':'せつまる','住浪':'すみなみ','木戸谷':'きどたに','館藤':'たてふじ','鍛冶原':'かじはら','弓出':'ゆみで','萬來':'まんらい','小黒澤':'おぐろさわ','菊下':'きくした','明枝':'あけえだ','松脊':'まつせ','泰園':'たいえん','保木元':'ほきもと','飾麻':'しかま','濁澤':'にごりさわ','櫻坂':'さくらざか','戀田':'こいだ','唐畑':'からはた','瀬利田':'せりた','犬川':'いぬかわ','有市':'ありいち','屋渡':'やわたり','喬久':'たかひさ','梶仲':'かじなか','南丘':'みなみおか','前外門':'まえほかど','中菅':'なかすが','渕内':'ふちうち','産一':'さんいち','伊斎田':'いさいだ','井田川':'いだがわ','藺生':'いお','居和城':'いわき'
+};
+const data=[...common,...rare];
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('ja-JP');
+function nameHTML(name){const y=readings[name]||'';return y?`<ruby>${name}<rt>${y}</rt></ruby>`:name}
+let left,right,score=0,locked=false,best=Number(localStorage.getItem('myojiHLBest')||0);
+$('best').textContent=best;
+
+// 順位が小さいほど一般的。人口推計が同じでも順位で必ず勝敗がつく。
+function rankDistance(a,b){return Math.abs(a[2]-b[2])}
+function randomFrom(items,except){
+ const candidates=items.filter(x=>!except||x[0]!==except[0]);
+ return candidates[Math.floor(Math.random()*candidates.length)];
+}
+function pickAny(except){return randomFrom(data,except)}
+
+// 出題分布：近接45%／中距離25%／有名対希少20%／完全ランダム10%
+function pickOpponent(base){
+ const roll=Math.random();
+ let candidates=[];
+ if(roll<0.45){
+   // 同じゾーン内または順位差が比較的小さい問題。迷いやすい主力問題。
+   if(base[2]<=100){
+     candidates=common.filter(x=>x[0]!==base[0] && rankDistance(x,base)<=18);
+   }else{
+     candidates=rare.filter(x=>x[0]!==base[0] && rankDistance(x,base)<=12000);
+   }
+ }else if(roll<0.70){
+   // 同じカテゴリ内の中距離対決。
+   const pool=base[2]<=100?common:rare;
+   candidates=pool.filter(x=>x[0]!==base[0] && rankDistance(x,base)>18);
+ }else if(roll<0.90){
+   // 有名名字と希少名字の対決。直感で答えられる爽快枠。
+   candidates=base[2]<=100?rare:common;
+ }else{
+   candidates=data.filter(x=>x[0]!==base[0]);
+ }
+ return randomFrom(candidates.length?candidates:data,base);
+}
+function show(){
+ $('leftName').innerHTML=nameHTML(left[0]);
+ $('leftCount').textContent=left[2]<=100?`およそ ${fmt(left[1])}人`:'とても めずらしい';
+ $('leftRank').textContent=`ぜんこく ${fmt(left[2])}位`;
+ $('rightName').innerHTML=nameHTML(right[0]); $('rightCount').textContent='？？？'; $('rightCount').className='unknown'; $('rightRank').textContent='何位か考えてみよう';
+ $('feedback').textContent=''; $('feedback').className='feedback'; $('actions').style.display='grid'; $('retry').style.display='none'; locked=false;
+}
+function start(){
+ score=0;$('score').textContent=0;
+ // 初問は上位名字と希少名字を均等に選ぶ。
+ left=Math.random()<0.5?randomFrom(common):randomFrom(rare);
+ right=pickOpponent(left);show();
+}
+function guess(choice){
+ if(locked)return; locked=true;
+ const actual=right[2]<left[2]?'high':'low';
+ const correct=choice===actual;
+ $('rightCount').textContent=right[2]<=100?`およそ ${fmt(right[1])}人`:'とても めずらしい'; $('rightCount').className='count'; $('rightRank').textContent=`ぜんこく ${fmt(right[2])}位`;
+ $('actions').style.display='none';
+ if(correct){
+  score++; $('score').textContent=score; $('feedback').textContent=`せいかい！ ${right[0]}さんのほうが${actual==='high'?'よくある':'めずらしい'}名字です`; $('feedback').className='feedback ok';
+  if(score>best){best=score;localStorage.setItem('myojiHLBest',best);$('best').textContent=best}
+  setTimeout(()=>{left=right;right=pickOpponent(left);show()},900);
+ }else{
+  $('feedback').textContent=`ざんねん！ ${right[0]}さんは${actual==='high'?'もっとよくある':'もっとめずらしい'}名字です（${fmt(right[2])}位）`; $('feedback').className='feedback ng'; $('retry').style.display='block';
+ }
+}
+document.querySelectorAll('[data-guess]').forEach(b=>b.addEventListener('click',()=>guess(b.dataset.guess)));
+$('retry').addEventListener('click',start);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowDown')guess('low');if(e.key==='ArrowUp')guess('high')});
+start();
+</script>
+</body>
+</html>
